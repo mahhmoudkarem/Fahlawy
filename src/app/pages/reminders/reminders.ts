@@ -15,16 +15,16 @@ function localInput(d: Date) {
   selector: 'app-reminders',
   imports: [FormsModule, DatePipe],
   template: `
-  <h1 class="page-title">🔔 {{ i18n.t('reminders') }}</h1>
+  <h1 class="page-title"><i class="fa-solid fa-bell"></i> {{ i18n.t('reminders') }}</h1>
 
   <div class="card notif-card">
     @switch (notify.permission()) {
-      @case ('granted') { <span class="pill ok">✅ Notifications ON</span> }
-      @case ('denied') { <span class="pill warn">🚫 {{ i18n.t('notifDenied') }}</span> }
-      @case ('unsupported') { <span class="pill warn">😕 Not supported</span> }
-      @default { <button class="btn" (click)="notify.requestPermission()">🔔 {{ i18n.t('enableNotif') }}</button> }
+      @case ('granted') { <span class="pill ok"><i class="fa-solid fa-circle-check"></i> Notifications ON</span> }
+      @case ('denied') { <span class="pill warn"><i class="fa-solid fa-ban"></i> {{ i18n.t('notifDenied') }}</span> }
+      @case ('unsupported') { <span class="pill warn"><i class="fa-solid fa-circle-exclamation"></i> Not supported</span> }
+      @default { <button class="btn" (click)="notify.requestPermission()"><i class="fa-solid fa-bell"></i> {{ i18n.t('enableNotif') }}</button> }
     }
-    <button class="btn ghost" (click)="test()">🧪 {{ i18n.t('testNotif') }}</button>
+    <button class="btn ghost" (click)="test()"><i class="fa-solid fa-flask"></i> {{ i18n.t('testNotif') }}</button>
     <label class="switch">
       <input type="checkbox" [ngModel]="store.settings().nudges" (ngModelChange)="setNudges($event)" />
       <span></span> {{ i18n.t('nudges') }}
@@ -35,9 +35,9 @@ function localInput(d: Date) {
   </div>
 
   <div class="card">
-    <h3>➕ {{ i18n.t('addReminder') }}</h3>
+    <h3><i class="fa-solid fa-plus"></i> {{ i18n.t('addReminder') }}</h3>
     <div class="rem-form">
-      <input class="input" [(ngModel)]="title" [placeholder]="i18n.isAr() ? 'مثلاً: اتصل بماما 📞' : 'e.g. Call mom 📞'" />
+      <input class="input" [(ngModel)]="title" [placeholder]="i18n.isAr() ? 'مثلاً: اتصل بماما' : 'e.g. Call mom'" />
       <input class="input" type="datetime-local" [(ngModel)]="at" />
       <select class="input" [(ngModel)]="repeat">
         <option value="none">{{ i18n.t('once') }}</option>
@@ -46,7 +46,7 @@ function localInput(d: Date) {
       <button class="btn" (click)="add()" [disabled]="!title.trim()">{{ i18n.t('add') }}</button>
     </div>
     <div class="chips presets">
-      @for (p of presets(); track p.t) { <button class="chip" (click)="preset(p.t, p.min)">{{ p.t }}</button> }
+      @for (p of presets(); track p.t) { <button class="chip" (click)="preset(p.t, p.min)"><i [class]="'fa-solid fa-' + p.i"></i> {{ p.t }}</button> }
     </div>
   </div>
 
@@ -57,7 +57,7 @@ function localInput(d: Date) {
           <b>{{ r.title }}</b>
           <small class="muted">{{ r.at | date: 'EEE d MMM, h:mm a' }} · {{ r.repeat === 'daily' ? i18n.t('daily') : i18n.t('once') }}</small>
         </div>
-        <button class="chip danger" (click)="remove(r.id)">🗑️</button>
+        <button class="chip danger" (click)="remove(r.id)"><i class="fa-solid fa-trash-can"></i></button>
       </div>
     } @empty {
       <p class="empty">{{ i18n.t('noReminders') }}</p>
@@ -75,14 +75,14 @@ export class RemindersPage {
   readonly list = computed(() => [...this.store.reminders()].sort((a, b) => Number(a.fired) - Number(b.fired) || a.at - b.at));
 
   presets = () => this.i18n.isAr()
-    ? [{ t: '💧 اشرب مية', min: 60 }, { t: '🧍 قوم اتحرك', min: 45 }, { t: '😴 ادخل نام', min: 120 }, { t: '💊 الدوا', min: 30 }, { t: '📞 كلّم حد بتحبه', min: 180 }]
-    : [{ t: '💧 Drink water', min: 60 }, { t: '🧍 Move a bit', min: 45 }, { t: '😴 Go to bed', min: 120 }, { t: '💊 Meds', min: 30 }, { t: '📞 Call someone', min: 180 }];
+    ? [{ t: 'اشرب مية', i: 'droplet', min: 60 }, { t: 'قوم اتحرك', i: 'person-walking', min: 45 }, { t: 'ادخل نام', i: 'bed', min: 120 }, { t: 'الدوا', i: 'pills', min: 30 }, { t: 'كلّم حد بتحبه', i: 'phone', min: 180 }]
+    : [{ t: 'Drink water', i: 'droplet', min: 60 }, { t: 'Move a bit', i: 'person-walking', min: 45 }, { t: 'Go to bed', i: 'bed', min: 120 }, { t: 'Meds', i: 'pills', min: 30 }, { t: 'Call someone', i: 'phone', min: 180 }];
 
   add() {
     this.store.reminders.update(r => [...r, {
       id: crypto.randomUUID(), title: this.title.trim(), at: new Date(this.at).getTime(), repeat: this.repeat, fired: false,
     }]);
-    this.notify.toast(this.i18n.t('saved'), '✅');
+    this.notify.toast(this.i18n.t('saved'), 'circle-check');
     this.title = '';
   }
 

@@ -19,20 +19,20 @@ import { MascotComponent } from '../../shared/mascot.component';
   </section>
 
   <section class="stat-tiles">
-    <div class="tile-stat"><small>{{ i18n.t('streak') }}</small><b>🔥 {{ store.gamify().streak }}</b></div>
-    <div class="tile-stat"><small>{{ i18n.t('best') }}</small><b>🏅 {{ store.gamify().bestStreak }}</b></div>
-    <div class="tile-stat"><small>{{ i18n.t('weekXp') }}</small><b>⚡ {{ store.gamify().weekXp }}</b></div>
+    <div class="tile-stat"><small>{{ i18n.t('streak') }}</small><b><i class="fa-solid fa-fire"></i> {{ store.gamify().streak }}</b></div>
+    <div class="tile-stat"><small>{{ i18n.t('best') }}</small><b><i class="fa-solid fa-medal"></i> {{ store.gamify().bestStreak }}</b></div>
+    <div class="tile-stat"><small>{{ i18n.t('weekXp') }}</small><b><i class="fa-solid fa-bolt"></i> {{ store.gamify().weekXp }}</b></div>
   </section>
 
   <nav class="menu card">
-    <a routerLink="/wardrobe"><span>👑</span>{{ i18n.t('wardrobe') }}<i>›</i></a>
-    <a routerLink="/mood"><span>📈</span>{{ i18n.t('moodGraph') }}<i>›</i></a>
-    <a routerLink="/duel"><span>⚔️</span>{{ i18n.t('duel') }}<i>›</i></a>
-    <a routerLink="/roast"><span>🔥</span>{{ i18n.t('roast') }}<i>›</i></a>
-    <a routerLink="/suggest"><span>💡</span>{{ i18n.t('suggest') }}<i>›</i></a>
-    <a routerLink="/reminders"><span>🔔</span>{{ i18n.t('reminders') }}<i>›</i></a>
-    <a routerLink="/profile"><span>🧑‍🚀</span>{{ i18n.t('profile') }}<i>›</i></a>
-    <a routerLink="/settings"><span>⚙️</span>{{ i18n.t('settings') }}<i>›</i></a>
+    <a routerLink="/wardrobe"><span><i class="fa-solid fa-crown"></i></span>{{ i18n.t('wardrobe') }}<i class="fa-solid fa-chevron-left chev"></i></a>
+    <a routerLink="/mood"><span><i class="fa-solid fa-chart-line"></i></span>{{ i18n.t('moodGraph') }}<i class="fa-solid fa-chevron-left chev"></i></a>
+    <a routerLink="/duel"><span><i class="fa-solid fa-bolt"></i></span>{{ i18n.t('duel') }}<i class="fa-solid fa-chevron-left chev"></i></a>
+    <a routerLink="/roast"><span><i class="fa-solid fa-fire-flame-curved"></i></span>{{ i18n.t('roast') }}<i class="fa-solid fa-chevron-left chev"></i></a>
+    <a routerLink="/suggest"><span><i class="fa-solid fa-lightbulb"></i></span>{{ i18n.t('suggest') }}<i class="fa-solid fa-chevron-left chev"></i></a>
+    <a routerLink="/reminders"><span><i class="fa-solid fa-bell"></i></span>{{ i18n.t('reminders') }}<i class="fa-solid fa-chevron-left chev"></i></a>
+    <a routerLink="/profile"><span><i class="fa-solid fa-user-pen"></i></span>{{ i18n.t('profile') }}<i class="fa-solid fa-chevron-left chev"></i></a>
+    <a routerLink="/settings"><span><i class="fa-solid fa-gear"></i></span>{{ i18n.t('settings') }}<i class="fa-solid fa-chevron-left chev"></i></a>
   </nav>
   `,
 })

@@ -12,12 +12,12 @@ import { SoundService } from '../../core/sound.service';
 import { GameService } from '../../core/game.service';
 
 const INTERESTS = {
-  ar: ['أكل 🍕', 'رياضة ⚽', 'جيمز 🎮', 'أفلام 🎬', 'مزيكا 🎵', 'قراية 📚', 'سفر ✈️', 'تكنولوجيا 💻', 'موضة 👗', 'طبخ 🍳', 'فن 🎨', 'بيزنس 💼'],
-  en: ['Food 🍕', 'Sports ⚽', 'Gaming 🎮', 'Movies 🎬', 'Music 🎵', 'Reading 📚', 'Travel ✈️', 'Tech 💻', 'Fashion 👗', 'Cooking 🍳', 'Art 🎨', 'Business 💼'],
+  ar: ['أكل', 'رياضة', 'جيمز', 'أفلام', 'مزيكا', 'قراية', 'سفر', 'تكنولوجيا', 'موضة', 'طبخ', 'فن', 'بيزنس'],
+  en: ['Food', 'Sports', 'Gaming', 'Movies', 'Music', 'Reading', 'Travel', 'Tech', 'Fashion', 'Cooking', 'Art', 'Business'],
 };
 const GOALS = {
-  ar: ['أخس 🏃', 'أحوش فلوس 💰', 'أنظم وقتي ⏱️', 'أتعلم حاجة جديدة 🧠', 'أنام كويس 😴', 'أبقى أهدى 🧘', 'أترقى في شغلي 📈', 'أخرج أكتر 🎉'],
-  en: ['Lose weight 🏃', 'Save money 💰', 'Manage time ⏱️', 'Learn something 🧠', 'Sleep better 😴', 'Be calmer 🧘', 'Grow my career 📈', 'Go out more 🎉'],
+  ar: ['أخس', 'أحوش فلوس', 'أنظم وقتي', 'أتعلم حاجة جديدة', 'أنام كويس', 'أبقى أهدى', 'أترقى في شغلي', 'أخرج أكتر'],
+  en: ['Lose weight', 'Save money', 'Manage time', 'Learn something', 'Sleep better', 'Be calmer', 'Grow my career', 'Go out more'],
 };
 
 @Component({
@@ -37,8 +37,8 @@ const GOALS = {
           <input class="input big" [(ngModel)]="p.name" [placeholder]="i18n.isAr() ? 'مثلاً: أحمد' : 'e.g. Alex'" (keyup.enter)="next()" />
           <label class="lbl">{{ i18n.t('gender') }}</label>
           <div class="chips">
-            <button class="chip" [class.on]="p.gender === 'male'" (click)="p.gender = 'male'">🧑 {{ i18n.t('male') }}</button>
-            <button class="chip" [class.on]="p.gender === 'female'" (click)="p.gender = 'female'">👩 {{ i18n.t('female') }}</button>
+            <button class="chip" [class.on]="p.gender === 'male'" (click)="p.gender = 'male'"><i class="fa-solid fa-person"></i> {{ i18n.t('male') }}</button>
+            <button class="chip" [class.on]="p.gender === 'female'" (click)="p.gender = 'female'"><i class="fa-solid fa-person-dress"></i> {{ i18n.t('female') }}</button>
           </div>
           <div class="row2">
             <div><label class="lbl">{{ i18n.t('age') }}</label><input class="input" type="number" [(ngModel)]="p.age" /></div>
@@ -71,20 +71,20 @@ const GOALS = {
             <button class="chip" [class.on]="p.budget === 'high'" (click)="p.budget = 'high'">{{ i18n.t('bHigh') }}</button>
           </div>
           <div class="row2">
-            <div><label class="lbl">{{ i18n.t('diet') }}</label><input class="input" [(ngModel)]="p.diet" [placeholder]="i18n.isAr() ? 'باكل أي حاجة 😅' : 'I eat anything 😅'" /></div>
+            <div><label class="lbl">{{ i18n.t('diet') }}</label><input class="input" [(ngModel)]="p.diet" [placeholder]="i18n.isAr() ? 'باكل أي حاجة' : 'I eat anything'" /></div>
             <div><label class="lbl">{{ i18n.t('sleep') }}</label><input class="input" [(ngModel)]="p.sleep" placeholder="1:00 AM" /></div>
           </div>
           <label class="lbl">{{ i18n.t('notes') }}</label>
           <textarea class="input" rows="3" [(ngModel)]="p.notes"></textarea>
         }
         @case (4) {
-          <h2 class="grad-text">{{ i18n.t('humor') }} 😂</h2>
+          <h2 class="grad-text">{{ i18n.t('humor') }}</h2>
           <div class="answers">
-            <button class="answer" [class.on]="humor === 1" (click)="pickHumor(1)"><span>🎩</span>{{ i18n.t('h1') }}</button>
-            <button class="answer" [class.on]="humor === 2" (click)="pickHumor(2)"><span>😄</span>{{ i18n.t('h2') }}</button>
-            <button class="answer" [class.on]="humor === 3" (click)="pickHumor(3)"><span>🤪</span>{{ i18n.t('h3') }}</button>
+            <button class="answer" [class.on]="humor === 1" (click)="pickHumor(1)"><span class="ans-ic" style="--ac:#00b8d9"><i class="fa-solid fa-user-tie"></i></span>{{ i18n.t('h1') }}</button>
+            <button class="answer" [class.on]="humor === 2" (click)="pickHumor(2)"><span class="ans-ic" style="--ac:#ff9800"><i class="fa-solid fa-face-laugh-beam"></i></span>{{ i18n.t('h2') }}</button>
+            <button class="answer" [class.on]="humor === 3" (click)="pickHumor(3)"><span class="ans-ic" style="--ac:#ff3cac"><i class="fa-solid fa-face-grin-tongue-wink"></i></span>{{ i18n.t('h3') }}</button>
           </div>
-          <button class="btn ghost full-w" (click)="notify.requestPermission()">🔔 {{ i18n.t('enableNotif') }}</button>
+          <button class="btn ghost full-w" (click)="notify.requestPermission()"><i class="fa-solid fa-bell"></i> {{ i18n.t('enableNotif') }}</button>
         }
       }
 
@@ -92,7 +92,7 @@ const GOALS = {
         @if (step() > 0) { <button class="btn ghost" (click)="step.set(step() - 1)">{{ i18n.t('back') }}</button> }
         <span class="spacer"></span>
         @if (step() < 4) {
-          <button class="btn" (click)="next()">{{ i18n.t('next') }} ✨</button>
+          <button class="btn" (click)="next()">{{ i18n.t('next') }} <i class="fa-solid fa-arrow-left flip-ltr"></i></button>
         } @else {
           <button class="btn mega" (click)="finish($event)">{{ i18n.t('start') }}</button>
         }

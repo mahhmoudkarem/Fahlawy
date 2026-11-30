@@ -28,29 +28,29 @@ export class App {
 
   /** desktop sidebar */
   readonly nav: { path: string; icon: string; key: TKey }[] = [
-    { path: '/', icon: '🏠', key: 'home' },
-    { path: '/chat', icon: '💬', key: 'chat' },
-    { path: '/suggest', icon: '💡', key: 'suggest' },
-    { path: '/snap', icon: '📸', key: 'snap' },
-    { path: '/roast', icon: '🔥', key: 'roast' },
-    { path: '/decide', icon: '🎡', key: 'decide' },
-    { path: '/duel', icon: '⚔️', key: 'duel' },
-    { path: '/wardrobe', icon: '👑', key: 'wardrobe' },
-    { path: '/mood', icon: '📈', key: 'moodGraph' },
-    { path: '/reminders', icon: '🔔', key: 'reminders' },
-    { path: '/me', icon: '🧑‍🚀', key: 'me' },
+    { path: '/', icon: 'house', key: 'home' },
+    { path: '/chat', icon: 'comments', key: 'chat' },
+    { path: '/suggest', icon: 'lightbulb', key: 'suggest' },
+    { path: '/snap', icon: 'camera', key: 'snap' },
+    { path: '/roast', icon: 'fire-flame-curved', key: 'roast' },
+    { path: '/decide', icon: 'dice', key: 'decide' },
+    { path: '/duel', icon: 'bolt', key: 'duel' },
+    { path: '/wardrobe', icon: 'crown', key: 'wardrobe' },
+    { path: '/mood', icon: 'chart-line', key: 'moodGraph' },
+    { path: '/reminders', icon: 'bell', key: 'reminders' },
+    { path: '/me', icon: 'user-astronaut', key: 'me' },
   ];
 
   /** center "+" action sheet (mobile) */
   readonly actions: { path: string; q?: Record<string, string>; icon: string; ar: string; en: string }[] = [
-    { path: '/checkin', icon: '☀️', ar: 'تشيك إن', en: 'Check-in' },
-    { path: '/snap', q: { m: 'fridge' }, icon: '🧊', ar: 'صوّر التلاجة', en: 'Snap fridge' },
-    { path: '/snap', q: { m: 'outfit' }, icon: '👗', ar: 'قيّم لبسي', en: 'Rate outfit' },
-    { path: '/roast', icon: '🔥', ar: 'اتريق عليا', en: 'Roast me' },
-    { path: '/decide', icon: '🎡', ar: 'قرّرلي', en: 'Decide' },
-    { path: '/duel', icon: '⚔️', ar: 'تحدّى صاحبك', en: 'Duel' },
-    { path: '/reminders', icon: '⏰', ar: 'تنبيه جديد', en: 'Reminder' },
-    { path: '/wardrobe', icon: '👑', ar: 'الدولاب', en: 'Closet' },
+    { path: '/checkin', icon: 'sun', ar: 'تشيك إن', en: 'Check-in' },
+    { path: '/snap', q: { m: 'fridge' }, icon: 'kitchen-set', ar: 'صوّر التلاجة', en: 'Snap fridge' },
+    { path: '/snap', q: { m: 'outfit' }, icon: 'shirt', ar: 'قيّم لبسي', en: 'Rate outfit' },
+    { path: '/roast', icon: 'fire-flame-curved', ar: 'اتريق عليا', en: 'Roast me' },
+    { path: '/decide', icon: 'dice', ar: 'قرّرلي', en: 'Decide' },
+    { path: '/duel', icon: 'bolt', ar: 'تحدّى صاحبك', en: 'Duel' },
+    { path: '/reminders', icon: 'clock', ar: 'تنبيه جديد', en: 'Reminder' },
+    { path: '/wardrobe', icon: 'crown', ar: 'الدولاب', en: 'Closet' },
   ];
 
   readonly sheet = signal(false);
@@ -67,6 +67,8 @@ export class App {
   });
   readonly showInstall = computed(() => !this.isWelcome() && !this.installDismissed() && (!!this.installEvt() || this.iosHint()));
   readonly itemsById = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+  readonly actionColors = ['#ffb300', '#00b8d9', '#ff3cac', '#ff5722', '#7c4dff', '#00c853', '#3d7bff', '#ff9800'];
+  outfitFor(id: string) { const it = this.itemsById[id]; return it ? { head: '', face: '', neck: '', body: '', hand: '', [it.slot]: id } : null; }
 
   constructor() {
     this.notify.start();

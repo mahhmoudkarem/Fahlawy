@@ -19,20 +19,20 @@ const dec = (s: string) => JSON.parse(decodeURIComponent(atob(s.replace(/-/g, '+
   selector: 'app-duel',
   imports: [MascotComponent, RouterLink],
   template: `
-  <h1 class="page-title">⚔️ {{ i18n.t('duel') }}</h1>
+  <h1 class="page-title"><i class="fa-solid fa-bolt"></i> {{ i18n.t('duel') }}</h1>
 
   @if (incoming(); as f) {
     <section class="card vs pop-in">
-      <p class="vs-title">{{ i18n.isAr() ? f.name + ' بيتحداك! 😤' : f.name + ' challenges you! 😤' }}</p>
+      <p class="vs-title">{{ i18n.isAr() ? f.name + ' بيتحداك!' : f.name + ' challenges you!' }}</p>
       <div class="vs-row">
         <div class="vs-side"><b>{{ f.name }}</b><span class="big">{{ f.weekXp }}</span><small>XP · Lv {{ f.level }}</small></div>
         <div class="vs-mid">VS</div>
         <div class="vs-side me"><b>{{ store.profile().name || (i18n.isAr() ? 'إنت' : 'You') }}</b><span class="big">{{ store.gamify().weekXp }}</span><small>XP · Lv {{ game.level() }}</small></div>
       </div>
       @if (!store.settings().onboarded) {
-        <a routerLink="/welcome" class="btn mega">{{ i18n.isAr() ? 'اقبل التحدي وابدأ 🚀' : 'Accept & start 🚀' }}</a>
+        <a routerLink="/welcome" class="btn mega">{{ i18n.isAr() ? 'اقبل التحدي وابدأ' : 'Accept & start' }}</a>
       } @else {
-        <p class="center">{{ store.gamify().weekXp > f.weekXp ? (i18n.isAr() ? 'إنت كسبان! ابعتله الرد 😎' : "You're winning! Send it back 😎") : (i18n.isAr() ? 'إنت خسران... يلا اجمع XP 💪' : "You're behind... go get XP 💪") }}</p>
+        <p class="center">{{ store.gamify().weekXp > f.weekXp ? (i18n.isAr() ? 'إنت كسبان! ابعتله الرد' : "You're winning! Send it back") : (i18n.isAr() ? 'إنت خسران... يلا اجمع XP' : "You're behind... go get XP") }}</p>
       }
     </section>
   }
@@ -47,18 +47,18 @@ const dec = (s: string) => JSON.parse(decodeURIComponent(atob(s.replace(/-/g, '+
   </section>
 
   <div class="row-btns center-row">
-    <button class="btn mega" (click)="send()">📤 {{ i18n.isAr() ? 'ابعت تحدي لصاحبك' : 'Challenge a friend' }}</button>
-    <button class="btn ghost wa" (click)="whatsapp()">💬 WhatsApp</button>
+    <button class="btn mega" (click)="send()"><i class="fa-solid fa-share-nodes"></i> {{ i18n.isAr() ? 'ابعت تحدي لصاحبك' : 'Challenge a friend' }}</button>
+    <button class="btn ghost wa" (click)="whatsapp()"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
   </div>
 
   <section class="card">
-    <h3>🏆 {{ i18n.isAr() ? 'ترتيب الأسبوع' : 'This week' }}</h3>
+    <h3><i class="fa-solid fa-trophy"></i> {{ i18n.isAr() ? 'ترتيب الأسبوع' : 'This week' }}</h3>
     <ol class="board">
       @for (r of board(); track r.name + r.me; let i = $index) {
-        <li [class.me]="r.me"><span class="rank">{{ ['🥇','🥈','🥉'][i] ?? i + 1 }}</span><b>{{ r.name }}</b><span>{{ r.weekXp }} XP</span></li>
+        <li [class.me]="r.me"><span class="rank">@if (i < 3) { <i class="fa-solid fa-medal" [style.color]="['#ffc400','#b0bec5','#cd7f32'][i]"></i> } @else { {{ i + 1 }} }</span><b>{{ r.name }}</b><span>{{ r.weekXp }} XP</span></li>
       }
     </ol>
-    @if (board().length < 2) { <p class="muted small">{{ i18n.isAr() ? 'ابعت التحدي لصحابك، ولما يردّوا بلينكاتهم هيظهروا هنا 👆' : 'Send challenges — friends appear here when they reply with their link 👆' }}</p> }
+    @if (board().length < 2) { <p class="muted small">{{ i18n.isAr() ? 'ابعت التحدي لصحابك، ولما يردّوا بلينكاتهم هيظهروا هنا' : 'Send challenges — friends appear here when they reply with their link' }}</p> }
   </section>
   `,
 })
@@ -111,7 +111,7 @@ export class DuelPage implements OnInit {
     const url = this.link();
     try {
       if (navigator.share) { await navigator.share({ text: this.msg(), url }); }
-      else { await navigator.clipboard.writeText(`${this.msg()}\n${url}`); this.notify.toast(this.i18n.t('copied'), '📋'); }
+      else { await navigator.clipboard.writeText(`${this.msg()}\n${url}`); this.notify.toast(this.i18n.t('copied'), 'copy'); }
       this.mascot.react('cool');
     } catch { /* cancelled */ }
   }

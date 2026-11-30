@@ -7,31 +7,31 @@ import { MascotComponent } from '../../shared/mascot.component';
 import { ITEMS, Slot } from '../../core/models';
 
 const SLOTS: { id: Slot; emoji: string; ar: string; en: string }[] = [
-  { id: 'head', emoji: '🎩', ar: 'الراس', en: 'Head' },
-  { id: 'face', emoji: '🕶️', ar: 'الوش', en: 'Face' },
-  { id: 'neck', emoji: '🎀', ar: 'الرقبة', en: 'Neck' },
-  { id: 'body', emoji: '👕', ar: 'اللبس', en: 'Outfit' },
-  { id: 'hand', emoji: '🎈', ar: 'في إيده', en: 'Hand' },
+  { id: 'head', emoji: 'hat-wizard', ar: 'الراس', en: 'Head' },
+  { id: 'face', emoji: 'glasses', ar: 'الوش', en: 'Face' },
+  { id: 'neck', emoji: 'ribbon', ar: 'الرقبة', en: 'Neck' },
+  { id: 'body', emoji: 'shirt', ar: 'اللبس', en: 'Outfit' },
+  { id: 'hand', emoji: 'hand', ar: 'في إيده', en: 'Hand' },
 ];
 
 @Component({
   selector: 'app-wardrobe',
   imports: [MascotComponent],
   template: `
-  <h1 class="page-title">👑 {{ i18n.t('wardrobe') }}</h1>
+  <h1 class="page-title"><i class="fa-solid fa-crown"></i> {{ i18n.t('wardrobe') }}</h1>
   <section class="stage card">
     <div class="spot"></div>
     <app-mascot [size]="190" [showBubble]="true" />
     <p class="muted small center">
       @if (next(); as n) {
-        {{ i18n.isAr() ? 'فاضلك ' + n.xp + ' XP وتفتح' : n.xp + ' XP to unlock' }} {{ n.emoji }} {{ i18n.isAr() ? n.ar : n.en }}
-      } @else { {{ i18n.isAr() ? 'فتحت كل حاجة يا ملك 👑' : 'Everything unlocked, king 👑' }} }
+        {{ i18n.isAr() ? 'فاضلك ' + n.xp + ' XP وتفتح' : n.xp + ' XP to unlock' }} {{ i18n.isAr() ? n.ar : n.en }}
+      } @else { {{ i18n.isAr() ? 'فتحت كل حاجة يا ملك' : 'Everything unlocked, king' }} }
     </p>
   </section>
 
   <div class="slot-tabs">
     @for (s of slots; track s.id) {
-      <button class="chip" [class.on]="slot() === s.id" (click)="slot.set(s.id)">{{ s.emoji }} {{ i18n.isAr() ? s.ar : s.en }}</button>
+      <button class="chip" [class.on]="slot() === s.id" (click)="slot.set(s.id)"><i [class]="'fa-solid fa-' + s.emoji"></i> {{ i18n.isAr() ? s.ar : s.en }}</button>
     }
   </div>
 
@@ -39,11 +39,11 @@ const SLOTS: { id: Slot; emoji: string; ar: string; en: string }[] = [
     @for (it of items(); track it.id) {
       @let open = game.isUnlocked(it.id);
       <button class="item" [class.locked]="!open" [class.on]="store.gamify().equipped[it.slot] === it.id" (click)="wear(it.id, it.slot, open)">
-        <span class="ie">{{ open ? it.emoji : '🔒' }}</span>
+        <span class="ie"><app-mascot [size]="74" [static]="true" [showBubble]="false" [interactive]="false" [outfit]="preview(it.id, it.slot)" />@if (!open) { <i class="fa-solid fa-lock lock"></i> }</span>
         <b>{{ i18n.isAr() ? it.ar : it.en }}</b>
         <small>
-          @if (open) { {{ store.gamify().equipped[it.slot] === it.id ? '✅' : i18n.t('equip') }} }
-          @else if (it.special) { {{ it.special === 'ramadan' ? (i18n.isAr() ? 'هدية رمضان 🌙' : 'Ramadan gift 🌙') : (i18n.isAr() ? 'من صندوق اليوم 🎁' : 'From the daily chest 🎁') }} }
+          @if (open) { @if (store.gamify().equipped[it.slot] === it.id) { <i class="fa-solid fa-circle-check"></i> } @else { {{ i18n.t('equip') }} } }
+          @else if (it.special) { {{ it.special === 'ramadan' ? (i18n.isAr() ? 'هدية رمضان' : 'Ramadan gift') : (i18n.isAr() ? 'من صندوق اليوم' : 'From the daily chest') }} }
           @else { {{ i18n.t('locked') }} {{ it.level }} }
         </small>
       </button>
@@ -57,6 +57,7 @@ export class WardrobePage {
   readonly game = inject(GameService);
   private mascot = inject(MascotService);
   readonly slots = SLOTS;
+  preview(id: string, slot: Slot) { return { head: '', face: '', neck: '', body: '', hand: '', [slot]: id }; }
   readonly slot = signal<Slot>('head');
   readonly items = computed(() => ITEMS.filter(i => i.slot === this.slot()));
   readonly next = computed(() => {

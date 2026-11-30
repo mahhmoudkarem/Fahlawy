@@ -6,6 +6,7 @@ import { SoundService } from './sound.service';
 import { Offline } from './offline';
 import { occasionsFor } from './occasions';
 import { Reminder } from './models';
+import { iconFor, stripEmoji } from './icons';
 
 export interface Toast { id: number; text: string; icon: string; }
 
@@ -20,9 +21,10 @@ export class NotifyService {
     'Notification' in window ? Notification.permission : 'unsupported');
   private started = false;
 
-  toast(text: string, icon = '🔔') {
+  toast(text: string, icon = 'bell') {
     const id = Date.now() + Math.random();
-    this.toasts.update(t => [...t.slice(-2), { id, text, icon }]);
+    const map: Record<string, string> = { '🔔': 'bell', '📋': 'copy', '📥': 'download', '💾': 'floppy-disk', '✅': 'circle-check', '⏰': 'clock', '🎤': 'microphone', '😵': 'triangle-exclamation', '🏆': 'trophy' };
+    this.toasts.update(t => [...t.slice(-2), { id, text: stripEmoji(text), icon: map[icon] ?? iconFor(icon, 'bell') }]);
     setTimeout(() => this.toasts.update(t => t.filter(x => x.id !== id)), 4200);
   }
 
@@ -38,7 +40,7 @@ export class NotifyService {
 
   /** System notification (via service worker when possible – required on Android) + in-app toast */
   async push(title: string, body: string, tag = 'fahlawy', inApp = true) {
-    if (inApp) this.toast(body, '🔔');
+    if (inApp) this.toast(body, 'bell');
     if (this.permission() !== 'granted') return;
     const opts: NotificationOptions = { body, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', tag };
     try {
@@ -53,7 +55,7 @@ export class NotifyService {
   start() {
     if (this.started) return;
     this.started = true;
-    this.ai.ensureNudgePack();
+    setTimeout(() => this.ai.ensureNudgePack(), 90_000); // don't compete with the first chat request
     setInterval(() => this.tick(), 20_000);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) { this.store.touchDay(); this.tick(); }
@@ -93,7 +95,7 @@ export class NotifyService {
     // 2) occasions (Friday, Ramadan, Eid, Christmas, Sham El-Nessim...) — once a day after 9am
     if (h >= 9) {
       occasionsFor(new Date(), s).slice(0, 1).forEach(o =>
-        this.once(`occ-${o.id}`, () => this.push(`${o.emoji} ${ar ? o.ar : o.en}`, ar ? o.msgAr : o.msgEn, o.id, false)));
+        this.once(`occ-${o.id}`, () => this.push(ar ? o.ar : o.en, ar ? o.msgAr : o.msgEn, o.id, false)));
     }
 
     // 3) morning check-in reminder

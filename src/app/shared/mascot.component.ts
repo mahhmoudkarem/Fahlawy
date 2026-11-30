@@ -217,8 +217,8 @@ type Mouth = 'smile' | 'open' | 'o' | 'frown' | 'smirk' | 'flat' | 'wobble' | 'g
 
         <!-- extras by expression -->
         @switch (expr()) {
-          @case ('excited') { <text x="34" y="78" font-size="20">✨</text><text x="150" y="70" font-size="20">✨</text> }
-          @case ('love') { <g class="hearts"><text x="150" y="60" font-size="20">💖</text><text x="30" y="70" font-size="16">💕</text></g> }
+          @case ('excited') { <g class="sparkles"><g><path transform="translate(40 72) scale(1)" d="M0 -10 L2.6 -2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6 -2.6Z" fill="#ffd84a"/></g><g><path transform="translate(160 64) scale(1.2)" d="M0 -10 L2.6 -2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6 -2.6Z" fill="#ffd84a"/></g><g><path transform="translate(172 90) scale(0.6)" d="M0 -10 L2.6 -2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6 -2.6Z" fill="#ffd84a"/></g></g> }
+          @case ('love') { <g class="hearts"><g><path transform="translate(160 52) scale(1.1)" d="M0 6 C-12 -3 -9 -14 0 -8 C9 -14 12 -3 0 6Z" fill="#ff2e63"/></g><g><path transform="translate(36 66) scale(0.8)" d="M0 6 C-12 -3 -9 -14 0 -8 C9 -14 12 -3 0 6Z" fill="#ff7ac6"/></g></g> }
           @case ('cry') {
             <path class="tear" d="M70 118 q-6 30 4 50" stroke="#4fc3f7" stroke-width="7" fill="none" stroke-linecap="round" opacity=".85"/>
             <path class="tear" d="M130 118 q6 30 -4 50" stroke="#4fc3f7" stroke-width="7" fill="none" stroke-linecap="round" opacity=".85"/>
@@ -226,8 +226,8 @@ type Mouth = 'smile' | 'open' | 'o' | 'frown' | 'smirk' | 'flat' | 'wobble' | 'g
           @case ('laugh') { <path class="tear" d="M58 110 q-8 6 -6 14" stroke="#4fc3f7" stroke-width="5" fill="none" stroke-linecap="round"/><path class="tear" d="M142 110 q8 6 6 14" stroke="#4fc3f7" stroke-width="5" fill="none" stroke-linecap="round"/> }
           @case ('shocked') { <path class="sweat" d="M150 70 q8 12 0 18 q-8 -6 0 -18Z" fill="#4fc3f7"/> }
           @case ('sleepy') { <g class="zzz"><text x="140" y="50" font-size="18" font-weight="900" fill="#7c4dff">Z</text><text x="156" y="32" font-size="14" font-weight="900" fill="#7c4dff">z</text></g> }
-          @case ('dance') { <g class="notes"><text x="10" y="60" font-size="20">🎵</text><text x="160" y="50" font-size="18">🎶</text></g> }
-          @case ('angry') { <g class="steam2"><text x="22" y="56" font-size="18">💢</text></g> }
+          @case ('dance') { <g class="notes"><g><g transform="translate(18 62) scale(1)" fill="#7c4dff"><ellipse cx="0" cy="0" rx="6" ry="4.5" transform="rotate(-20)"/><rect x="4" y="-20" width="2.6" height="20"/><path d="M6.6 -20 q9 3 7 12" stroke="#7c4dff" stroke-width="2.6" fill="none"/></g></g><g><g transform="translate(168 48) scale(0.85)" fill="#7c4dff"><ellipse cx="0" cy="0" rx="6" ry="4.5" transform="rotate(-20)"/><rect x="4" y="-20" width="2.6" height="20"/><path d="M6.6 -20 q9 3 7 12" stroke="#7c4dff" stroke-width="2.6" fill="none"/></g></g></g> }
+          @case ('angry') { <g class="steam2"><path transform="translate(34 52)" d="M-9 -3 Q-3 -3 -3 -9 M3 -9 Q3 -3 9 -3 M9 3 Q3 3 3 9 M-3 9 Q-3 3 -9 3" stroke="#ff2e63" stroke-width="3.5" fill="none" stroke-linecap="round"/></g> }
           @case ('thinking') { <g class="dots"><circle cx="160" cy="44" r="5"/><circle cx="174" cy="30" r="7"/><circle cx="190" cy="12" r="9"/></g> }
           @case ('listening') {
             <g class="waves"><path d="M14 60 Q4 76 14 92"/><path d="M2 52 Q-10 76 2 100"/><path d="M186 60 Q196 76 186 92"/><path d="M198 52 Q210 76 198 100"/></g>
@@ -259,7 +259,7 @@ type Mouth = 'smile' | 'open' | 'o' | 'frown' | 'smirk' | 'flat' | 'wobble' | 'g
     .tear { stroke-dasharray: 60; animation: tear 1.1s linear infinite; }
     .sweat { animation: drip 1.4s ease-in infinite; }
     .zzz text { animation: rise 2s ease-in-out infinite; } .zzz text:nth-child(2) { animation-delay: .6s }
-    .notes text, .hearts text { animation: rise 1.6s ease-in-out infinite; } .notes text:nth-child(2), .hearts text:nth-child(2) { animation-delay: .5s }
+    .notes > *, .hearts > *, .sparkles > * { animation: rise 1.6s ease-in-out infinite; transform-box: fill-box; } .notes > :nth-child(2), .hearts > :nth-child(2), .sparkles > :nth-child(2) { animation-delay: .5s } .sparkles > :nth-child(3) { animation-delay: .9s }
     .dots circle { fill: #b3a3d9; animation: glow 1.2s infinite; }
     .dots circle:nth-child(2) { animation-delay: .2s } .dots circle:nth-child(3) { animation-delay: .4s }
     .waves path { fill: none; stroke: #00e0ff; stroke-width: 4; stroke-linecap: round; animation: glow .8s ease-in-out infinite; }

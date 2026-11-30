@@ -15,8 +15,8 @@ export interface GenOpts {
   maxTokens?: number;
 }
 export type GenResult =
-  | { ok: true; text: string }
-  | { ok: true; stream: ReadableStream<Uint8Array> }
+  | { ok: true; text: string; model?: string }
+  | { ok: true; stream: ReadableStream<Uint8Array>; model?: string }
   | { ok: false; status: number; error: string };
 
 export const provider = () => (env('GEMINI_API_KEY') ? 'gemini' : env('OPENAI_API_KEY') ? 'openai' : 'none');
@@ -24,10 +24,20 @@ export const provider = () => (env('GEMINI_API_KEY') ? 'gemini' : env('OPENAI_AP
 // ---------------- Gemini ----------------
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models';
 
-/** Free-tier models, tried in order. Free limits are per model, so falling back stretches the free quota. */
+/**
+ * Free-tier models, tried in order (fastest first). Free limits are per model, so falling back stretches the quota.
+ * Warm function instances remember which model answered last and which ones are cooling down after a 429.
+ */
+let lastGood = '';
+const cooldown = new Map<string, number>();
+const noThinkingParam = new Set<string>();
+
 function geminiModels() {
-  const primary = env('GEMINI_MODEL', 'gemini-3.5-flash');
-  return [...new Set([primary, 'gemini-3.1-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'])];
+  const list = [...new Set([env('GEMINI_MODEL', 'gemini-3.1-flash-lite'), 'gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'])];
+  const now = Date.now();
+  const ready = list.filter(m => (cooldown.get(m) ?? 0) < now);
+  const ordered = lastGood && ready.includes(lastGood) ? [lastGood, ...ready.filter(m => m !== lastGood)] : ready;
+  return ordered.length ? ordered : list;
 }
 
 function geminiBody(o: GenOpts, thinking: boolean, model: string) {
@@ -39,15 +49,16 @@ function geminiBody(o: GenOpts, thinking: boolean, model: string) {
     }
     return { role: m.role === 'assistant' ? 'model' : 'user', parts };
   });
-  const thinkingConfig = model.startsWith('gemini-2.5') ? { thinkingBudget: 0 } : { thinkingLevel: 'low' };
+  // keep "thinking" to the minimum → much faster replies
+  const thinkingConfig = model.startsWith('gemini-2.5') ? { thinkingBudget: 0 } : { thinkingLevel: 'minimal' };
   return {
     systemInstruction: { parts: [{ text: o.system }] },
     contents,
     generationConfig: {
       temperature: 1,
-      maxOutputTokens: o.maxTokens ?? 1500,
+      maxOutputTokens: o.maxTokens ?? 900,
       ...(o.json ? { responseMimeType: 'application/json' } : {}),
-      ...(thinking && !model.includes('lite') ? { thinkingConfig } : {}),
+      ...(thinking ? { thinkingConfig } : {}),
     },
   };
 }
@@ -59,7 +70,7 @@ async function gemini(o: GenOpts, stream: boolean): Promise<GenResult> {
   let lastStatus = 502;
   let lastErr = 'Gemini error';
   for (const model of geminiModels()) {
-    for (const thinking of [true, false]) {
+    for (const thinking of noThinkingParam.has(model) ? [false] : [true, false]) {
       const url = `${GEMINI}/${model}:${stream ? 'streamGenerateContent?alt=sse' : 'generateContent'}`;
       const res = await fetch(url, {
         method: 'POST',
@@ -67,20 +78,23 @@ async function gemini(o: GenOpts, stream: boolean): Promise<GenResult> {
         body: JSON.stringify(geminiBody(o, thinking, model)),
       });
       if (res.ok) {
+        lastGood = model;
         if (!stream) {
-          const d = await res.json();
-          const text = geminiText(d);
-          return text ? { ok: true, text } : { ok: false, status: 422, error: 'blocked_or_empty' };
+          const text = geminiText(await res.json());
+          return text ? { ok: true, text, model } : { ok: false, status: 422, error: 'blocked_or_empty' };
         }
-        return { ok: true, stream: sseToText(res.body!, ev => geminiText(ev)) };
+        return { ok: true, stream: sseToText(res.body!, ev => geminiText(ev)), model };
       }
       lastStatus = res.status;
       lastErr = await res.text();
       const msg = lastErr.toLowerCase();
-      if (res.status === 400 && msg.includes('thinking')) continue;            // retry same model w/o thinking config
+      if (res.status === 400 && msg.includes('thinking')) { noThinkingParam.add(model); continue; }
       if (res.status === 400 && msg.includes('api key')) return { ok: false, status: 401, error: lastErr };
       if (res.status === 403) return { ok: false, status: 403, error: lastErr };
-      break;                                                                    // 404 model / 429 quota / 5xx → next model
+      if (res.status === 429) cooldown.set(model, Date.now() + 60_000);
+      if (res.status === 404) cooldown.set(model, Date.now() + 3_600_000);
+      if (lastGood === model) lastGood = '';
+      break; // next model
     }
   }
   return { ok: false, status: lastStatus, error: lastErr };
@@ -97,7 +111,7 @@ async function openai(o: GenOpts, stream: boolean): Promise<GenResult> {
     };
   }
   const res = await responses({
-    instructions: o.system, input, max_output_tokens: o.maxTokens ?? 1500, store: false, stream,
+    instructions: o.system, input, max_output_tokens: o.maxTokens ?? 900, store: false, stream,
     ...(o.json ? { text: { format: { type: 'json_object' } } } : {}),
   });
   if (!res.ok) return { ok: false, status: res.status, error: await res.text() };

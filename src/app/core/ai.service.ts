@@ -3,6 +3,7 @@ import { StoreService, today } from './store.service';
 import { CATEGORIES, SuggestionPack } from './models';
 import { Offline, OfflineExtra } from './offline';
 import { PlanItem } from './models';
+import { AI_ICONS } from './icons';
 
 interface Msg { role: 'user' | 'assistant'; content: string; }
 
@@ -105,7 +106,7 @@ export class AiService {
     return this.guard(async () => {
       const ask = `Give ${n} fresh, specific, clearly different suggestions ${cat ? `about "${cat.en}"` : 'across DIFFERENT life areas for today'}, based on what you can INFER about me right now (profile, learned facts, mood, time of day, day of week, budget, recent chat). Each "why" must cite the specific thing you know or inferred (e.g. "عشان قلتلي إنك بتحب الكورة" / "عشان النهارده جمعة"). Avoid generic advice.` +
         (extra ? ` Extra request from the user: ${extra}.` : '') +
-        ' Also add one short original joke. Respond ONLY with JSON: {"items":[{"emoji":"🍔","title":"short title","why":"one funny sentence why","action":"one concrete next step"}],"joke":"..."}';
+        ` Also add one short original joke. For each item pick "icon" from this list only: ${AI_ICONS.join(', ')}. No emojis anywhere. Respond ONLY with JSON: {"items":[{"icon":"burger","title":"short title","why":"one funny sentence why","action":"one concrete next step"}],"joke":"..."}`;
       const pack = this.parseJson<SuggestionPack>(await this.post([{ role: 'user', content: ask }], true));
       if (!pack.items?.length) throw new Error('empty');
       return pack;
@@ -185,7 +186,7 @@ export class AiService {
         role: 'user',
         content: `Daily check-in answers: ${JSON.stringify(answers)}. Build my plan for the rest of today starting from now (${new Date().toTimeString().slice(0, 5)}). ` +
           'Give 4-6 realistic time blocks fitting my energy, focus and budget, each with a funny one-line tip. Also a one-sentence funny summary of my day vibe. ' +
-          'Respond ONLY with JSON: {"summary":"...","plan":[{"time":"HH:MM","emoji":"☕","title":"short","tip":"funny tip"}]}',
+          `For each block pick "icon" from this list only: ${AI_ICONS.join(', ')}. No emojis. Respond ONLY with JSON: {"summary":"...","plan":[{"time":"HH:MM","icon":"mug-hot","title":"short","tip":"funny tip"}]}`,
       }], true);
       const d = this.parseJson<{ summary: string; plan: PlanItem[] }>(txt);
       if (!d.plan?.length) throw new Error('empty plan');

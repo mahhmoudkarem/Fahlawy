@@ -40,8 +40,9 @@ export async function POST(req: Request) {
   const r = await generate({ system, messages, image: b.image, json: !!b.json }, stream);
 
   if (!r.ok) return json({ error: friendlyError(r.status, r.error), detail: r.error.slice(0, 400) }, r.status >= 400 ? r.status : 502);
-  if ('text' in r) return json({ text: r.text });
+  const modelHeader = { 'X-Fahlawy-Model': r.model ?? '' };
+  if ('text' in r) return json({ text: r.text }, 200, modelHeader);
   return new Response(r.stream, {
-    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' },
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', ...modelHeader },
   });
 }

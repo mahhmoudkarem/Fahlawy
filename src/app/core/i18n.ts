@@ -1,5 +1,6 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { StoreService } from './store.service';
+import { stripEmoji } from './icons';
 
 const DICT = {
   appName: { ar: 'فهلوي', en: 'Fahlawy' },
@@ -130,6 +131,6 @@ export class I18n {
   readonly isAr = computed(() => this.store.lang() === 'ar');
 
   t(key: TKey): string {
-    return DICT[key][this.store.lang()];
+    return stripEmoji(DICT[key][this.store.lang()]);
   }
 }

@@ -600,8 +600,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .menu a + a { border-top: 1px solid var(--line); }
 .menu a:active { background: var(--bg2); }
 .menu a span { font-size: 1.4rem; width: 30px; text-align: center; }
-.menu a i { margin-inline-start: auto; font-style: normal; font-size: 1.4rem; color: var(--muted); }
-[dir='rtl'] .menu a i { transform: scaleX(-1); }
+.menu a i.chev { margin-inline-start: auto; font-size: 1rem; color: var(--muted); }
+[dir='ltr'] .menu a i.chev, [dir='ltr'] .flip-ltr { transform: scaleX(-1); }
 
 /* ---------- chat on phones ---------- */
 @media (max-width: 860px) {
@@ -620,3 +620,70 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .attach-preview .x { position: absolute; top: -8px; inset-inline-start: -8px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--p1); color: #fff; cursor: pointer; }
 .composer .cam { cursor: pointer; flex-shrink: 0; }
 .composer .mic { flex-shrink: 0; }
+
+/* ---------- confetti shapes (no emojis) ---------- */
+.confetti.dot { border-radius: 50%; width: 10px; height: 10px; }
+.confetti.star { width: 16px; height: 16px; border-radius: 0; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.confetti.strip { width: 6px; height: 18px; }
+
+/* =================================================================
+   v7 — Font Awesome icons instead of emojis
+   ================================================================= */
+.fa-solid, .fa-regular, .fa-brands { line-height: 1; }
+.page-title i, h2 > i, h3 > i { color: var(--p1); margin-inline-end: .25rem; }
+.btn i, .chip i { font-size: .95em; }
+.logo-icon { color: var(--p2); }
+.top-xp i { color: #ffb300; } .top-streak i, .flame i { color: #ff5722; }
+.theme-btn i { color: #ffb300; }
+.tabbar a span i { font-size: 1.3rem; }
+.fab i { font-size: 1.6rem; }
+.sidenav .ni { width: 26px; text-align: center; }
+.sheet-item span { font-size: 1.6rem; }
+.toast i { color: var(--p1); font-size: 1.1rem; }
+.float-xp i { color: #fff59d; }
+.c-emoji { color: var(--p3); filter: drop-shadow(0 6px 12px rgba(255,179,0,.4)); }
+.c-item app-mascot { pointer-events: none; }
+.hello i { color: #ffb300; }
+.wave { color: #ffb300; }
+.chest-btn i { font-size: 1.6rem; color: var(--p1); }
+.chest-btn.ready i { color: #fff; }
+.xp-line i { color: #ffb300; }
+.big-emoji { font-size: 2.2rem; color: #ffb300; }
+.occasion b i { margin-inline-end: .3rem; }
+.decor span { font-size: 1.3rem; color: #fff; }
+.timeline .dot i { color: var(--p2); font-size: 1.25rem; }
+.timeline li.done .dot i { color: var(--p5); }
+.mood { color: var(--mc, var(--p1)); display: grid; place-items: center; }
+.mood i { font-size: clamp(1.4rem, 6vw, 2rem); transition: transform .25s cubic-bezier(.3,1.6,.5,1); }
+.mood.on { background: var(--mc, var(--p1)) !important; color: #fff; box-shadow: 0 8px 20px color-mix(in srgb, var(--mc) 50%, transparent) !important; }
+.mood:hover i { transform: scale(1.15) rotate(-8deg); }
+.tile span i { font-size: 1.9rem; }
+.sugg-emoji { --ic: var(--p1); width: 52px; height: 52px; flex-shrink: 0; border-radius: 16px; display: grid; place-items: center; font-size: 1.5rem; color: #fff; background: linear-gradient(135deg, var(--ic), color-mix(in srgb, var(--ic) 60%, #7c4dff)); box-shadow: 0 6px 16px color-mix(in srgb, var(--ic) 40%, transparent); }
+.sugg-action i { margin-inline-end: .2rem; }
+[dir='ltr'] .sugg-action i { transform: scaleX(-1); }
+.cat-emoji { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; font-size: 1.5rem !important; color: #fff; background: var(--c); box-shadow: 0 6px 14px color-mix(in srgb, var(--c) 45%, transparent); }
+.cat.on .cat-emoji { background: rgba(255,255,255,.25); }
+.ans-ic { --ac: var(--p1); width: 48px; height: 48px; flex-shrink: 0; border-radius: 14px; display: grid; place-items: center; color: #fff; background: var(--ac); font-size: 1.3rem !important; }
+.status-dot { font-size: .55rem; color: #ffb300; vertical-align: middle; }
+.status-dot.on { color: #00c853; }
+.msg .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--grad); color: #fff; font-size: 1rem !important; flex-shrink: 0; }
+.game-chip i { color: var(--p2); }
+.item .ie { position: relative; display: grid; place-items: center; height: 82px; }
+.item .ie app-mascot { pointer-events: none; }
+.item .lock { position: absolute; bottom: 4px; inset-inline-end: 4px; width: 26px; height: 26px; border-radius: 50%; background: var(--text); color: var(--bg); display: grid; place-items: center; font-size: .75rem; }
+.item.locked .ie app-mascot { filter: grayscale(1) brightness(.8); }
+.item.locked { filter: none; }
+.menu a span { color: var(--p2); }
+.tile-stat b i { font-size: 1.2rem; }
+.tile-stat b .fa-fire { color: #ff5722; } .tile-stat b .fa-medal { color: #ffb300; } .tile-stat b .fa-bolt { color: var(--p2); }
+.board .rank i { font-size: 1.3rem; }
+.roast-bubble .q { opacity: .35; font-size: 1.4rem; display: block; margin-bottom: .3rem; }
+.drow span i { font-size: 1.3rem; }
+.tip i { color: var(--p3); }
+.mode-tabs .chip i, .slot-tabs .chip i { color: var(--p1); }
+.chip.on i { color: #fff !important; }
+.composer .icon-btn i { font-size: 1.1rem; color: var(--p1); }
+.composer .btn.send i { font-size: 1.1rem; }
+.result-card .md b { color: var(--p1); }
+
+.fun-card h3 i, .occasion i { color: #fff !important; }

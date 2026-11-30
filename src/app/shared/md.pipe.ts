@@ -1,11 +1,12 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { stripEmoji } from '../core/icons';
 
 /** Tiny, safe markdown: escapes HTML first, then **bold**, *italic*, bullet lists and line breaks. */
 @Pipe({ name: 'md' })
 export class MdPipe implements PipeTransform {
   transform(text: string | null | undefined): string {
     if (!text) return '';
-    const esc = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const esc = text.split('\n').map(l => stripEmoji(l)).join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const lines = esc.split('\n');
     let html = '';
     let inList = false;

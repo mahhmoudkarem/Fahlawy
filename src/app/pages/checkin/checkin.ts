@@ -16,27 +16,27 @@ const QS: Q[] = [
   {
     key: 'energy', ar: 'طاقتك عاملة إيه النهارده؟', en: "How's your energy today?",
     opts: [
-      { v: 'high', e: '⚡', ar: 'فُل الفُل', en: 'Full power', x: 'dance' },
-      { v: 'mid', e: '🙂', ar: 'نص نص', en: 'So-so', x: 'wink' },
-      { v: 'low', e: '🪫', ar: 'فاصل شحن', en: 'Low battery', x: 'sleepy' },
+      { v: 'high', e: 'bolt', ar: 'فُل الفُل', en: 'Full power', x: 'dance' },
+      { v: 'mid', e: 'face-smile', ar: 'نص نص', en: 'So-so', x: 'wink' },
+      { v: 'low', e: 'battery-quarter', ar: 'فاصل شحن', en: 'Low battery', x: 'sleepy' },
     ],
   },
   {
     key: 'focus', ar: 'ناوي على إيه النهارده؟', en: "What's today about?",
     opts: [
-      { v: 'work', e: '💼', ar: 'شغل / مذاكرة', en: 'Work / study', x: 'cool' },
-      { v: 'home', e: '🏠', ar: 'قاعد في البيت', en: 'Staying home', x: 'happy' },
-      { v: 'out', e: '🎉', ar: 'خروج وفسحة', en: 'Going out', x: 'excited' },
-      { v: 'fit', e: '💪', ar: 'رياضة وصحة', en: 'Fitness', x: 'excited' },
-      { v: 'rest', e: '🧘', ar: 'راحة وفصلان', en: 'Rest day', x: 'sleepy' },
+      { v: 'work', e: 'briefcase', ar: 'شغل / مذاكرة', en: 'Work / study', x: 'cool' },
+      { v: 'home', e: 'house', ar: 'قاعد في البيت', en: 'Staying home', x: 'happy' },
+      { v: 'out', e: 'champagne-glasses', ar: 'خروج وفسحة', en: 'Going out', x: 'excited' },
+      { v: 'fit', e: 'dumbbell', ar: 'رياضة وصحة', en: 'Fitness', x: 'excited' },
+      { v: 'rest', e: 'spa', ar: 'راحة وفصلان', en: 'Rest day', x: 'sleepy' },
     ],
   },
   {
-    key: 'budget', ar: 'والمحفظة؟ 👀', en: 'And the wallet? 👀',
+    key: 'budget', ar: 'والمحفظة؟', en: 'And the wallet?',
     opts: [
-      { v: 'broke', e: '🪙', ar: 'مفلس رسمي', en: 'Broke', x: 'cry' },
-      { v: 'ok', e: '💵', ar: 'عادي', en: 'Okay', x: 'wink' },
-      { v: 'rich', e: '💎', ar: 'مرتاح', en: 'Comfy', x: 'cool' },
+      { v: 'broke', e: 'coins', ar: 'مفلس رسمي', en: 'Broke', x: 'cry' },
+      { v: 'ok', e: 'money-bill-wave', ar: 'عادي', en: 'Okay', x: 'wink' },
+      { v: 'rich', e: 'gem', ar: 'مرتاح', en: 'Comfy', x: 'cool' },
     ],
   },
 ];
@@ -54,16 +54,16 @@ const QS: Q[] = [
       <div class="answers">
         @for (o of q().opts; track o.v; let i = $index) {
           <button class="answer pop-in" [style.animation-delay.ms]="i * 70" (click)="pick(o.v, o.x)">
-            <span>{{ o.e }}</span>{{ i18n.isAr() ? o.ar : o.en }}
+            <span class="ans-ic" [style.--ac]="colors[i % colors.length]"><i [class]="'fa-solid fa-' + o.e"></i></span>{{ i18n.isAr() ? o.ar : o.en }}
           </button>
         }
       </div>
     } @else if (step() === 3) {
       <h1 class="q-title pop-in">{{ i18n.isAr() ? 'في حاجة معينة نفسك تعملها النهارده؟' : 'Anything specific you want to do today?' }}</h1>
       <input class="input big-input" [(ngModel)]="wish" [placeholder]="i18n.isAr() ? 'اختياري... مثلاً: أخلّص التاسك بتاع الشغل' : 'Optional... e.g. finish that task'" (keyup.enter)="build()" />
-      <button class="btn mega" (click)="build()">{{ i18n.isAr() ? 'اعملي الخطة ✨' : 'Make my plan ✨' }}</button>
+      <button class="btn mega" (click)="build()"><i class="fa-solid fa-wand-magic-sparkles"></i> {{ i18n.isAr() ? 'اعملي الخطة' : 'Make my plan' }}</button>
     } @else {
-      <h1 class="q-title">{{ i18n.isAr() ? 'بطبخلك الخطة... 🍳' : 'Cooking your plan... 🍳' }}</h1>
+      <h1 class="q-title">{{ i18n.isAr() ? 'بطبخلك الخطة...' : 'Cooking your plan...' }}</h1>
       <div class="loader"><span></span><span></span><span></span></div>
     }
   </section>
@@ -78,6 +78,7 @@ export class CheckinPage implements OnInit {
   private sound = inject(SoundService);
   private router = inject(Router);
   readonly qs = QS;
+  readonly colors = ['#ff3cac', '#7c4dff', '#00b8d9', '#ff9800', '#00c853'];
   readonly step = signal(0);
   readonly q = computed(() => QS[Math.min(this.step(), QS.length - 1)]);
   answers: Record<string, string> = {};

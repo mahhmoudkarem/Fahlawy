@@ -12,6 +12,7 @@ import { MdPipe } from '../../shared/md.pipe';
 import { renderCard, shareImage } from '../../shared/share-card';
 import { confetti } from '../../shared/confetti';
 import { toJpeg } from '../../shared/image';
+import { stripEmoji } from '../../core/icons';
 
 type Mode = 'fridge' | 'outfit' | 'any';
 
@@ -20,11 +21,11 @@ type Mode = 'fridge' | 'outfit' | 'any';
   selector: 'app-snap',
   imports: [FormsModule, MascotComponent, MdPipe],
   template: `
-  <h1 class="page-title">📸 {{ i18n.isAr() ? 'صوّر وأنا أقولك' : 'Snap & I tell you' }}</h1>
+  <h1 class="page-title"><i class="fa-solid fa-camera"></i> {{ i18n.isAr() ? 'صوّر وأنا أقولك' : 'Snap & I tell you' }}</h1>
   <div class="mode-tabs">
-    <button class="chip" [class.on]="mode() === 'fridge'" (click)="setMode('fridge')">🧊 {{ i18n.isAr() ? 'التلاجة' : 'Fridge' }}</button>
-    <button class="chip" [class.on]="mode() === 'outfit'" (click)="setMode('outfit')">👗 {{ i18n.isAr() ? 'لبسي' : 'My outfit' }}</button>
-    <button class="chip" [class.on]="mode() === 'any'" (click)="setMode('any')">✨ {{ i18n.isAr() ? 'أي حاجة' : 'Anything' }}</button>
+    <button class="chip" [class.on]="mode() === 'fridge'" (click)="setMode('fridge')"><i class="fa-solid fa-kitchen-set"></i> {{ i18n.isAr() ? 'التلاجة' : 'Fridge' }}</button>
+    <button class="chip" [class.on]="mode() === 'outfit'" (click)="setMode('outfit')"><i class="fa-solid fa-shirt"></i> {{ i18n.isAr() ? 'لبسي' : 'My outfit' }}</button>
+    <button class="chip" [class.on]="mode() === 'any'" (click)="setMode('any')"><i class="fa-solid fa-wand-magic-sparkles"></i> {{ i18n.isAr() ? 'أي حاجة' : 'Anything' }}</button>
   </div>
 
   <section class="card snap-card">
@@ -40,20 +41,20 @@ type Mode = 'fridge' | 'outfit' | 'any';
       </div>
     }
     <div class="row-btns center-row">
-      <label class="btn">📷 {{ i18n.isAr() ? 'صوّر' : 'Camera' }}
+      <label class="btn"><i class="fa-solid fa-camera"></i> {{ i18n.isAr() ? 'صوّر' : 'Camera' }}
         <input type="file" accept="image/*" capture="environment" hidden (change)="onFile($event)" /></label>
-      <label class="btn ghost">🖼️ {{ i18n.isAr() ? 'من الجاليري' : 'Gallery' }}
+      <label class="btn ghost"><i class="fa-solid fa-image"></i> {{ i18n.isAr() ? 'من الجاليري' : 'Gallery' }}
         <input type="file" accept="image/*" hidden (change)="onFile($event)" /></label>
     </div>
-    <input class="input" [(ngModel)]="note" [placeholder]="i18n.isAr() ? 'ملاحظة (اختياري): مثلاً رايح فرح 🎉' : 'Note (optional): e.g. going to a wedding 🎉'" />
-    <button class="btn mega" (click)="analyze()" [disabled]="!img() || ai.busy()">{{ ai.busy() ? i18n.t('thinking') : (i18n.isAr() ? 'حلّل يا فهلوي 🔍' : 'Analyze 🔍') }}</button>
+    <input class="input" [(ngModel)]="note" [placeholder]="i18n.isAr() ? 'ملاحظة (اختياري): مثلاً رايح فرح' : 'Note (optional): e.g. going to a wedding'" />
+    <button class="btn mega" (click)="analyze()" [disabled]="!img() || ai.busy()">{{ ai.busy() ? i18n.t('thinking') : (i18n.isAr() ? 'حلّل يا فهلوي' : 'Analyze') }}</button>
   </section>
 
   @if (result()) {
     <section class="card result-card pop-in">
       <div class="md" [innerHTML]="result() | md"></div>
       @if (mode() === 'outfit' && score()) {
-        <button class="btn share-btn" (click)="share()">📤 {{ i18n.isAr() ? 'شيّر التقييم' : 'Share rating' }}</button>
+        <button class="btn share-btn" (click)="share()"><i class="fa-solid fa-share-nodes"></i> {{ i18n.isAr() ? 'شيّر التقييم' : 'Share rating' }}</button>
       }
     </section>
   }
@@ -82,11 +83,11 @@ export class SnapPage implements OnInit {
 
   hint() {
     const ar = this.i18n.isAr();
-    return {
+    return stripEmoji({
       fridge: ar ? 'صوّر التلاجة وأنا أقولك تطبخ إيه حالاً 🍳' : 'Snap your fridge and I tell you what to cook 🍳',
       outfit: ar ? 'صوّر لبسك (مراية أو حد يصوّرك) وأنا أقيّمه 😎' : 'Snap your outfit and I rate it 😎',
       any: ar ? 'صوّر أي حاجة وأنا أطلعلك اقتراحات عليها ✨' : 'Snap anything and get ideas ✨',
-    }[this.mode()];
+    }[this.mode()]);
   }
 
   setMode(m: Mode) { this.mode.set(m); this.result.set(''); this.score.set(undefined); this.sound.pop(); }
@@ -115,7 +116,7 @@ export class SnapPage implements OnInit {
       } else this.mascot.react('excited');
     } catch (e) {
       this.mascot.react('cry');
-      this.notify.toast((e as Error).message || 'Error', '😵');
+      this.notify.toast((e as Error).message || 'Error', 'triangle-exclamation');
     }
   }
 
@@ -126,8 +127,8 @@ export class SnapPage implements OnInit {
     const first = this.result().split('\n').map(l => l.replace(/[*#\-•]/g, '').trim()).filter(Boolean).slice(-1)[0] ?? '';
     const blob = await renderCard({
       svg, rtl: ar, badge: `${this.score()}/10`,
-      title: ar ? 'فهلوي قيّم لبسي 👗' : 'Fahlawy rated my fit 👗',
-      text: first.slice(0, 180),
+      title: ar ? 'فهلوي قيّم لبسي' : 'Fahlawy rated my fit',
+      text: stripEmoji(first).slice(0, 180),
       footer: `${ar ? 'قيّم لبسك إنت كمان' : 'Rate yours'} · ${location.host}`,
     });
     await shareImage(blob, 'fahlawy-outfit.png', location.origin);

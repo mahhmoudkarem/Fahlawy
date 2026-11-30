@@ -13,8 +13,8 @@ const COLORS = ['#ff3cac', '#7c4dff', '#00d084', '#ffcf3f', '#00b8d9', '#ff6b00'
   selector: 'app-decide',
   imports: [FormsModule],
   template: `
-  <h1 class="page-title">🎡 {{ i18n.t('decide') }}</h1>
-  <p class="muted">{{ i18n.isAr() ? 'محتار؟ اكتب اختياراتك وسيب القدر (وأنا) نقرر 😎' : 'Stuck? Write your options and let fate (and me) decide 😎' }}</p>
+  <h1 class="page-title"><i class="fa-solid fa-dice"></i> {{ i18n.t('decide') }}</h1>
+  <p class="muted">{{ i18n.isAr() ? 'محتار؟ اكتب اختياراتك وسيب القدر (وأنا) نقرر' : 'Stuck? Write your options and let fate (and me) decide' }}</p>
 
   <div class="decide">
     <div class="wheel-box">
@@ -25,14 +25,14 @@ const COLORS = ['#ff3cac', '#7c4dff', '#00d084', '#ffcf3f', '#00b8d9', '#ff6b00'
           <path [attr.d]="slice(i)" [attr.fill]="color(i)" stroke="#fff" stroke-width="2"/>
           <text [attr.transform]="labelT(i)" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="11" font-weight="800" font-family="Cairo, Fredoka, sans-serif" text-rendering="geometricPrecision">{{ short(o) }}</text>
         }
-        <circle r="16" fill="#fff"/><text text-anchor="middle" dominant-baseline="middle" font-size="16">🤖</text>
+        <circle r="16" fill="#fff"/><circle r="7" fill="#ff3cac"/>
       </svg>
     </div>
 
     <div class="card">
       <label class="lbl">{{ i18n.t('options') }}</label>
       <textarea class="input" rows="6" [(ngModel)]="raw" (ngModelChange)="rawS.set($event)"></textarea>
-      <button class="btn mega" (click)="spin()" [disabled]="spinning() || opts().length < 2">{{ i18n.t('spin') }} 🎰</button>
+      <button class="btn mega" (click)="spin()" [disabled]="spinning() || opts().length < 2"><i class="fa-solid fa-rotate"></i> {{ i18n.t('spin') }}</button>
       @if (result()) {
         <div class="verdict pop-in">
           <small>{{ i18n.t('verdict') }}</small>
@@ -50,7 +50,7 @@ export class DecidePage {
   private mascot = inject(MascotService);
   private sound = inject(SoundService);
   private game = inject(GameService);
-  raw = this.i18n.isAr() ? 'كشري\nبيتزا\nشاورما\nأطبخ في البيت 😅' : 'Pizza\nSushi\nBurger\nCook at home 😅';
+  raw = this.i18n.isAr() ? 'كشري\nبيتزا\nشاورما\nأطبخ في البيت' : 'Pizza\nSushi\nBurger\nCook at home';
   readonly rawS = signal(this.raw);
   readonly opts = computed(() => this.rawS().split('\n').map(x => x.trim()).filter(Boolean).slice(0, 12));
   readonly angle = signal(0);

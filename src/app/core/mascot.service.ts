@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { SoundService } from './sound.service';
+import { stripEmoji } from './icons';
 
 export type Expr =
   | 'happy' | 'excited' | 'wink' | 'laugh' | 'shocked' | 'cry' | 'cool'
@@ -33,7 +34,7 @@ export class MascotService {
     this.setExpr(expr);
     this.jump.update(n => n + 1);
     if (voice) this.sound.boing();
-    const chars = Array.from(text.replace(/\*\*/g, ''));
+    const chars = Array.from(stripEmoji(text.replace(/\*\*/g, '')));
     const pitch = expr === 'cry' || expr === 'sleepy' ? 0.8 : expr === 'excited' || expr === 'laugh' ? 1.2 : 1;
     let i = 0;
     this.bubble.set('');

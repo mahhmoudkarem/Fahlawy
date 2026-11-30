@@ -7,23 +7,25 @@ import { MascotService } from '../../core/mascot.service';
 import { NotifyService } from '../../core/notify.service';
 import { MascotComponent } from '../../shared/mascot.component';
 import { MdPipe } from '../../shared/md.pipe';
+import { NoEmojiPipe } from '../../shared/no-emoji.pipe';
+import { stripEmoji } from '../../core/icons';
 import { shrinkDataUrl, toJpeg } from '../../shared/image';
 import { SoundService } from '../../core/sound.service';
 import { GameService } from '../../core/game.service';
 
 const GAMES = {
   ar: [
-    { e: '🧩', t: 'حزّورة', p: 'يلا نلعب حزاير! اسألني حزّورة مصرية واحدة وأنا أجاوب.' },
-    { e: '✅', t: 'صح ولا غلط', p: 'يلا نلعب صح ولا غلط! قول معلومة غريبة واحدة وأنا أقولك صح ولا غلط، وعدّ النقط.' },
-    { e: '🎬', t: 'خمّن الفيلم', p: 'يلا نلعب خمّن الفيلم المصري بالإيموجي! ابعت إيموجي لفيلم واحد وأنا أخمّن.' },
-    { e: '🗣️', t: 'كمّل المثل', p: 'يلا نلعب كمّل المثل الشعبي المصري! قول أول المثل وأنا أكمّله.' },
-    { e: '🤔', t: 'لو خيّروك', p: 'يلا نلعب لو خيّروك! اديني اختيارين مضحكين وأنا أختار.' },
+    { e: 'puzzle-piece', t: 'حزّورة', p: 'يلا نلعب حزاير! اسألني حزّورة مصرية واحدة وأنا أجاوب.' },
+    { e: 'circle-check', t: 'صح ولا غلط', p: 'يلا نلعب صح ولا غلط! قول معلومة غريبة واحدة وأنا أقولك صح ولا غلط، وعدّ النقط.' },
+    { e: 'film', t: 'خمّن الفيلم', p: 'يلا نلعب خمّن الفيلم المصري! اوصفلي مشهد مشهور من فيلم مصري في جملة وأنا أخمّن اسمه.' },
+    { e: 'comment-dots', t: 'كمّل المثل', p: 'يلا نلعب كمّل المثل الشعبي المصري! قول أول المثل وأنا أكمّله.' },
+    { e: 'scale-balanced', t: 'لو خيّروك', p: 'يلا نلعب لو خيّروك! اديني اختيارين مضحكين وأنا أختار.' },
   ],
   en: [
-    { e: '🧩', t: 'Riddle', p: "Let's play riddles! Ask me one riddle and I'll answer." },
-    { e: '✅', t: 'True or false', p: "Let's play true or false! Tell me one weird fact and keep score." },
-    { e: '🎬', t: 'Emoji movie', p: "Let's play guess the movie from emojis! Send one and I'll guess." },
-    { e: '🤔', t: 'Would you rather', p: "Let's play would you rather! Give me two funny options." },
+    { e: 'puzzle-piece', t: 'Riddle', p: "Let's play riddles! Ask me one riddle and I'll answer." },
+    { e: 'circle-check', t: 'True or false', p: "Let's play true or false! Tell me one weird fact and keep score." },
+    { e: 'film', t: 'Guess the movie', p: "Let's play guess the movie! Describe a famous scene in one line and I'll guess." },
+    { e: 'scale-balanced', t: 'Would you rather', p: "Let's play would you rather! Give me two funny options." },
   ],
 };
 
@@ -34,34 +36,34 @@ const QUICK = {
 
 @Component({
   selector: 'app-chat',
-  imports: [FormsModule, MascotComponent, MdPipe],
+  imports: [FormsModule, MascotComponent, MdPipe, NoEmojiPipe],
   template: `
   <section class="chat">
     <header class="chat-head">
       <app-mascot [size]="64" [showBubble]="false" />
       <div>
         <h2>{{ i18n.t('appName') }}</h2>
-        <small class="muted">{{ ai.busy() ? i18n.t('thinking') : (ai.online() ? '🟢 Online' : '🟡 Offline') }}</small>
+        <small class="muted"><i class="fa-solid fa-circle status-dot" [class.on]="ai.online()"></i> {{ ai.busy() ? i18n.t('thinking') : (ai.online() ? 'Online' : 'Offline') }}</small>
       </div>
       <span class="spacer"></span>
-      <button class="chip" (click)="clear()" [title]="i18n.t('clearChat')">🗑️</button>
+      <button class="chip" (click)="clear()" [title]="i18n.t('clearChat')"><i class="fa-regular fa-trash-can"></i></button>
     </header>
 
     <div class="msgs" #box>
       @if (!store.chat().length && !streaming()) {
         <div class="empty">
-          <p>{{ i18n.isAr() ? 'اسألني في أي حاجة في حياتك... بجد أي حاجة 😎' : 'Ask me anything about your life... literally anything 😎' }}</p>
+          <p>{{ i18n.isAr() ? 'اسألني في أي حاجة في حياتك... بجد أي حاجة' : 'Ask me anything about your life... literally anything' }}</p>
         </div>
       }
       @for (m of store.chat(); track m.at) {
         <div class="msg" [class.me]="m.role === 'user'">
-          @if (m.role === 'assistant') { <span class="avatar">🤖</span> }
+          @if (m.role === 'assistant') { <span class="avatar"><i class="fa-solid fa-robot"></i></span> }
           <div class="txt">@if (m.image) { <img class="msg-img" [src]="m.image" alt="" /> }<div [innerHTML]="m.text | md"></div></div>
         </div>
       }
       @if (streaming() !== null) {
         <div class="msg">
-          <span class="avatar">🤖</span>
+          <span class="avatar"><i class="fa-solid fa-robot"></i></span>
           @if (streaming()) { <div class="txt" [innerHTML]="streaming()! | md"></div> }
           @else { <div class="txt typing"><i></i><i></i><i></i></div> }
         </div>
@@ -69,22 +71,22 @@ const QUICK = {
     </div>
 
     <div class="quick">
-      @for (g of games(); track g.t) { <button class="chip game-chip" (click)="send(g.p, g.e + ' ' + g.t)">{{ g.e }} {{ g.t }}</button> }
-      @for (q of quick(); track q) { <button class="chip" (click)="send(q)">{{ q }}</button> }
+      @for (g of games(); track g.t) { <button class="chip game-chip" (click)="send(g.p, g.t)"><i [class]="'fa-solid fa-' + g.e"></i> {{ g.t }}</button> }
+      @for (q of quick(); track q) { <button class="chip" (click)="send(clean(q))">{{ q | noEmoji }}</button> }
     </div>
 
     @if (pending()) {
-      <div class="attach-preview pop-in"><img [src]="pending()" alt="" /><button class="x" (click)="pending.set('')">✕</button>
+      <div class="attach-preview pop-in"><img [src]="pending()" alt="" /><button class="x" (click)="pending.set('')"><i class="fa-solid fa-xmark"></i></button>
         <small>{{ i18n.isAr() ? 'اكتب سؤالك على الصورة أو ابعتها كده' : 'Ask about the photo or just send it' }}</small></div>
     }
 
     <form class="composer" (ngSubmit)="send(text)">
       <button type="button" class="icon-btn mic" [class.rec]="recording()" [disabled]="transcribing()" (click)="toggleRec()"
-              [title]="i18n.t('voiceInput')">{{ transcribing() ? '⏳' : recording() ? '⏹️' : '🎤' }}</button>
-      <label class="icon-btn cam" [title]="i18n.isAr() ? 'ابعت صورة' : 'Send a photo'">📷
+              [title]="i18n.t('voiceInput')"><i class="fa-solid" [class.fa-spinner]="transcribing()" [class.fa-spin]="transcribing()" [class.fa-stop]="recording() && !transcribing()" [class.fa-microphone]="!recording() && !transcribing()"></i></button>
+      <label class="icon-btn cam" [title]="i18n.isAr() ? 'ابعت صورة' : 'Send a photo'"><i class="fa-solid fa-camera"></i>
         <input type="file" accept="image/*" hidden (change)="pick($event)" /></label>
       <input class="input" name="t" [(ngModel)]="text" [placeholder]="recording() ? i18n.t('recording') : i18n.t('typeMsg')" autocomplete="off" />
-      <button class="btn send" type="submit" [disabled]="ai.busy() || (!text.trim() && !pending())">🚀</button>
+      <button class="btn send" type="submit" [disabled]="ai.busy() || (!text.trim() && !pending())"><i class="fa-solid fa-paper-plane"></i></button>
     </form>
   </section>
   `,
@@ -104,6 +106,7 @@ export class ChatPage {
   /** photo waiting to be sent (data URL) */
   readonly pending = signal('');
   games = () => GAMES[this.i18n.lang()];
+  clean = stripEmoji;
   text = '';
   quick = () => QUICK[this.i18n.lang()];
 
@@ -176,7 +179,7 @@ export class ChatPage {
           const said = await this.ai.transcribe(blob);
           if (said) await this.send(said);
         } catch (e) {
-          this.notify.toast((e as Error).message, '🎤');
+          this.notify.toast((e as Error).message, 'microphone');
         } finally {
           this.transcribing.set(false);
         }
@@ -187,13 +190,13 @@ export class ChatPage {
       this.mascot.mood.set('listening');
       this.recTimer = setTimeout(() => rec.state === 'recording' && rec.stop(), 30_000);
     } catch {
-      this.notify.toast(this.i18n.isAr() ? 'لازم تسمح للمايك 🎙️' : 'Allow the microphone 🎙️', '🎤');
+      this.notify.toast(this.i18n.isAr() ? 'لازم تسمح للمايك' : 'Allow the microphone', 'microphone');
     }
   }
 
   private browserListen() {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) { this.notify.toast(this.i18n.isAr() ? 'المتصفح مش بيدعم الصوت' : 'Voice not supported', '🎤'); return; }
+    if (!SR) { this.notify.toast(this.i18n.isAr() ? 'المتصفح مش بيدعم الصوت' : 'Voice not supported', 'microphone'); return; }
     const r = new SR();
     r.lang = this.i18n.isAr() ? 'ar-EG' : 'en-US';
     r.onstart = () => this.recording.set(true);

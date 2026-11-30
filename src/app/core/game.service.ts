@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { StoreService, today } from './store.service';
 import { SoundService } from './sound.service';
 import { ITEMS, Slot } from './models';
+import { stripEmoji } from './icons';
 
 export interface Celebration {
   kind: 'level' | 'chest' | 'unlock' | 'streak';
@@ -18,7 +19,8 @@ export const levelOf = (xp: number) => Math.floor(xp / 100) + 1;
 export class GameService {
   private store = inject(StoreService);
   private sound = inject(SoundService);
-  readonly celebration = signal<Celebration | null>(null);
+  private readonly _celebration = signal<Celebration | null>(null);
+  readonly celebration = this._celebration.asReadonly();
   readonly floatXp = signal<{ n: number; id: number } | null>(null);
 
   readonly level = computed(() => levelOf(this.store.gamify().xp));
@@ -41,9 +43,9 @@ export class GameService {
       const ar = this.store.lang() === 'ar';
       const newItems = ITEMS.filter(i => i.level > before && i.level <= after);
       this.sound.levelUp();
-      this.celebration.set({
+      this.show({
         kind: 'level',
-        emoji: '🏆',
+        emoji: 'trophy',
         title: ar ? `وصلت ليفل ${after}!` : `Level ${after}!`,
         sub: newItems.length
           ? (ar ? 'فتحت لبس جديد لفهلوي 👇' : 'You unlocked new outfits 👇')
@@ -67,9 +69,9 @@ export class GameService {
       ...g, lastChest: today(), unlocked: item ? [...g.unlocked, item.id] : g.unlocked,
     }));
     this.sound.chest();
-    this.celebration.set({
+    this.show({
       kind: 'chest',
-      emoji: '🎁',
+      emoji: 'gift',
       title: ar ? `+${xp} XP` : `+${xp} XP`,
       sub: item ? (ar ? 'ومعاهم هدية نادرة! 🤩' : 'Plus a rare item! 🤩') : (ar ? 'تعالى بكرة تاني، يمكن تطلعلك هدية نادرة 😉' : 'Come back tomorrow for a rare drop 😉'),
       items: item ? [item.id] : [],
@@ -81,7 +83,7 @@ export class GameService {
     if (this.store.gamify().unlocked.includes(id)) return;
     this.store.gamify.update(g => ({ ...g, unlocked: [...g.unlocked, id] }));
     this.sound.chest();
-    this.celebration.set({ kind: 'unlock', emoji: '🎉', title, sub: '', items: [id] });
+    this.show({ kind: 'unlock', emoji: 'champagne-glasses', title, sub: '', items: [id] });
   }
 
   equip(slot: Slot, id: string) {
@@ -89,5 +91,7 @@ export class GameService {
     this.sound.pop();
   }
 
-  close() { this.celebration.set(null); }
+  close() { this._celebration.set(null); }
+
+  private show(c: Celebration) { this._celebration.set({ ...c, title: stripEmoji(c.title), sub: stripEmoji(c.sub) }); }
 }
