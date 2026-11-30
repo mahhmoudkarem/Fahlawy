@@ -1,0 +1,96 @@
+<div class="bg-blobs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<header class="topbar">
+  <a routerLink="/" class="logo">
+    <span class="logo-icon">🤖</span>
+    <span class="grad-text">{{ i18n.t('appName') }}</span>
+  </a>
+  <span class="spacer"></span>
+  @if (!isWelcome()) {
+    <span class="top-xp">⭐ {{ store.gamify().xp }}</span>
+    <span class="top-streak">🔥 {{ store.gamify().streak }}</span>
+  }
+  <button class="icon-btn" (click)="toggleLang()" title="Language">{{ store.lang() === 'ar' ? 'EN' : 'ع' }}</button>
+  <button class="icon-btn theme-btn" (click)="toggleTheme()" [title]="i18n.t('theme')">
+    <span>{{ store.theme() === 'dark' ? '☀️' : '🌙' }}</span>
+  </button>
+</header>
+
+@if (!isWelcome()) {
+  <!-- desktop -->
+  <nav class="sidenav">
+    @for (n of nav; track n.path) {
+      <a [routerLink]="n.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: n.path === '/' }">
+        <span class="ni">{{ n.icon }}</span><span class="nl">{{ i18n.t(n.key) }}</span>
+      </a>
+    }
+  </nav>
+
+  <!-- mobile -->
+  <nav class="tabbar">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>🏠</span>{{ i18n.t('home') }}</a>
+    <a routerLink="/chat" routerLinkActive="active"><span>💬</span>{{ i18n.t('chat') }}</a>
+    <button class="fab" [class.open]="sheet()" (click)="openSheet()" aria-label="actions"><span>✨</span></button>
+    <a routerLink="/suggest" routerLinkActive="active"><span>💡</span>{{ i18n.t('suggest') }}</a>
+    <a routerLink="/me" routerLinkActive="active"><span>🧑‍🚀</span>{{ i18n.t('me') }}</a>
+  </nav>
+
+  @if (sheet()) {
+    <div class="sheet-backdrop" (click)="sheet.set(false)"></div>
+    <div class="sheet">
+      <div class="grabber"></div>
+      <div class="sheet-grid">
+        @for (a of actions; track a.icon; let i = $index) {
+          <button class="sheet-item" [style.animation-delay.ms]="i * 35" (click)="go(a)"><span>{{ a.icon }}</span>{{ i18n.isAr() ? a.ar : a.en }}</button>
+        }
+      </div>
+    </div>
+  }
+}
+
+<main class="main" [class.full]="isWelcome()">
+  <router-outlet />
+</main>
+
+@if (!hideFloating()) {
+  <div class="floating-mascot"><app-mascot [size]="86" bubbleSide="corner" /></div>
+}
+
+@if (game.floatXp(); as f) {
+  <div class="float-xp" [attr.data-id]="f.id">+{{ f.n }} XP</div>
+}
+
+@if (game.celebration(); as c) {
+  <div class="celebrate-backdrop" (click)="closeCelebration()">
+    <div class="celebrate" (click)="$event.stopPropagation()">
+      <div class="rays"></div>
+      <div class="c-emoji">{{ c.emoji }}</div>
+      <h2 class="grad-text">{{ c.title }}</h2>
+      @if (c.sub) { <p>{{ c.sub }}</p> }
+      @if (c.items?.length) {
+        <div class="c-items">
+          @for (id of c.items; track id) {
+            <button class="c-item" (click)="wearNow(id)"><span>{{ itemsById[id].emoji }}</span>{{ i18n.isAr() ? itemsById[id].ar : itemsById[id].en }}<small>{{ i18n.t('equip') }}</small></button>
+          }
+        </div>
+      }
+      <app-mascot [size]="120" [showBubble]="false" [expr]="c.kind === 'chest' ? 'excited' : 'dance'" />
+      <button class="btn mega" (click)="closeCelebration()">{{ i18n.t('awesome') }}</button>
+    </div>
+  </div>
+}
+
+@if (showInstall()) {
+  <div class="install-bar pop-in">
+    <span>📲</span>
+    <p>{{ iosHint() && !installEvt() ? (i18n.isAr() ? 'دوس زرار المشاركة ⬆️ وبعدين "Add to Home Screen"' : 'Tap Share ⬆️ then "Add to Home Screen"') : i18n.t('install') }}</p>
+    @if (installEvt()) { <button class="chip on" (click)="install()">{{ i18n.t('installBtn') }}</button> }
+    <button class="x-btn" (click)="dismissInstall()">✕</button>
+  </div>
+}
+
+<div class="toasts">
+  @for (t of notify.toasts(); track t.id) {
+    <div class="toast"><span>{{ t.icon }}</span>{{ t.text }}</div>
+  }
+</div>
