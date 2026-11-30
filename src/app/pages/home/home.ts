@@ -169,7 +169,7 @@ export class HomePage implements OnInit {
   async load(force: boolean) {
     if (!force && this.store.daily().pack) return;
     this.mascot.setExpr('thinking');
-    const pack = await this.ai.suggestions(undefined, '', 4);
+    const pack = await this.ai.suggestions(undefined, '', 5);
     this.store.daily.update(d => ({ ...d, pack }));
     if (pack.joke) this.joke.set(pack.joke);
     this.mascot.react('excited');

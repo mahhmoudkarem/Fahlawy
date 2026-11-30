@@ -103,7 +103,7 @@ export class AiService {
     const lang = this.store.lang();
     const cat = CATEGORIES.find(c => c.id === catId);
     return this.guard(async () => {
-      const ask = `Give ${n} fresh, specific, personalized suggestions ${cat ? `about "${cat.en}"` : 'across DIFFERENT life areas for today'}.` +
+      const ask = `Give ${n} fresh, specific, clearly different suggestions ${cat ? `about "${cat.en}"` : 'across DIFFERENT life areas for today'}, based on what you can INFER about me right now (profile, learned facts, mood, time of day, day of week, budget, recent chat). Each "why" must cite the specific thing you know or inferred (e.g. "عشان قلتلي إنك بتحب الكورة" / "عشان النهارده جمعة"). Avoid generic advice.` +
         (extra ? ` Extra request from the user: ${extra}.` : '') +
         ' Also add one short original joke. Respond ONLY with JSON: {"items":[{"emoji":"🍔","title":"short title","why":"one funny sentence why","action":"one concrete next step"}],"joke":"..."}';
       const pack = this.parseJson<SuggestionPack>(await this.post([{ role: 'user', content: ask }], true));
@@ -118,7 +118,7 @@ export class AiService {
     const history: Msg[] = this.store.chat().slice(-14).map(m => ({ role: m.role, content: (m.image ? '[sent a photo] ' : '') + m.text }));
     const messages: Msg[] = [...history, {
       role: 'user',
-      content: (text || (image ? 'شوف الصورة دي وقولّي رأيك واقترح عليا 👀' : '')) + '\n\n[system note: if I revealed a NEW durable personal fact, append at the very end one line per fact like <<remember: fact in English>>]',
+      content: (text || (image ? 'شوف الصورة دي وقولّي رأيك واقترح عليا 👀' : '')) + '\n\n[system note: if I revealed a NEW durable personal fact, or you can confidently infer a lasting preference/pattern from our chat, append at the very end one line per fact like <<remember: fact in English>> (prefix inferred ones with "likely:")]',
     }];
 
     const raw = await this.guard(async () => {
